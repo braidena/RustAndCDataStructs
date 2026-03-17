@@ -159,6 +159,11 @@ int main() {
         std::cout << stack1.pop() << " ";
     }
     std::cout << std::endl;
+    
+    // Final test of isEmpty after clearing
+    std::cout << "Is queue empty after clearing? " << (queue1.isEmpty() ? "Yes" : "No") << std::endl; // Should print Yes
+    std::cout << "Is stack empty after clearing? " << (stack1.isEmpty() ? "Yes" : "No") << std::endl; // Should print Yes
+    
 	return 0;
 }
 

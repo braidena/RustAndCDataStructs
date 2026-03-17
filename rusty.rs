@@ -1,8 +1,8 @@
 use std::ptr;
-
+// struct names have to be capitalized
 struct Node {
     data: i32,
-    next: *mut Node, // C style: Node* next;
+    next: *mut Node, // C style: Node* next;, mut means we can change it
 }
 
 struct Queue {
@@ -17,7 +17,7 @@ impl Queue {
             rear: ptr::null_mut() 
         }
     }
-
+    
     fn enqueue(&mut self, value: i32) {
         // Create a heap-allocated Node and get a raw pointer to it
         let new_node = Box::into_raw(Box::new(Node { 
@@ -25,6 +25,7 @@ impl Queue {
             next: ptr::null_mut() 
         }));
 
+        // have to use a method for null
         if self.rear.is_null() {
             self.front = new_node;
         } else {
@@ -50,10 +51,11 @@ impl Queue {
             Some(front_node.data)
         }
     }
-    fn isEmpty(&self) -> bool {
+    // function names have to be snake_case
+    fn is_empty(&self) -> bool {
         self.front.is_null()
     }
-    fn getFront(&self) -> Option<i32> {
+    fn get_front(&self) -> Option<i32> {
         if self.front.is_null() {
             None
         } else {
@@ -68,7 +70,11 @@ impl Queue {
         self.rear = std::ptr::null_mut();
     }
 }
-
+impl Drop for Queue {
+        fn drop(&mut self) {
+            self.clear();
+        }
+    }
 struct Stack {
     top: *mut Node,
 }
@@ -77,6 +83,7 @@ impl Stack {
     fn new() -> Self {
         Self { top: ptr::null_mut() }
     }
+
     fn push(&mut self, value: i32) {
         let new_node = Box::new(Node { data: value, next: ptr::null_mut() });
         let new_node_ptr = Box::into_raw(new_node);
@@ -93,7 +100,7 @@ impl Stack {
         self.top = top_node.next;
         Some(top_node.data)
     }
-    fn isEmpty(&self) -> bool {
+    fn is_empty(&self) -> bool {
         self.top.is_null()
     }
     fn peek(&self) -> Option<i32> {
@@ -111,6 +118,12 @@ impl Stack {
     }
 }
 
+impl Drop for Stack {
+    fn drop(&mut self) {
+        self.clear();
+    }
+}
+
 fn main() {
     // Test the queue and stack implementations
 	let mut queue1 = Queue::new();
@@ -124,23 +137,26 @@ fn main() {
     stack1.push(1);
     stack1.push(2);
     stack1.push(3);
-    println!("Queue front: {:?}", queue1.getFront().unwrap_or_else(|| panic!("Queue is empty"))); // Should print 1
+    println!("Queue front: {:?}", queue1.get_front().unwrap_or_else(|| panic!("Queue is empty"))); // Should print 1
     println!("Stack top: {:?}", stack1.peek().unwrap_or_else(|| panic!("Stack is empty"))); // Should print 3
     // Test dequeue and pop
     println!("Dequeue from queue: {:?}", queue1.dequeue().unwrap_or_else(|| panic!("Queue is empty"))); // Should print 1
     println!("Pop from stack: {:?}", stack1.pop().unwrap_or_else(|| panic!("Stack is empty"))); // Should print 3
-    // Test isEmpty
-    println!("Is queue empty? {:?}", queue1.isEmpty()); // Should print false
-    println!("Is stack empty? {:?}", stack1.isEmpty()); // Should print false
+    // Test is_empty
+    println!("Is queue empty? {:?}", queue1.is_empty()); // Should print false
+    println!("Is stack empty? {:?}", stack1.is_empty()); // Should print false
     // Print all elements in the queue and stack
 
     // Should print out 2 3, original values were 1 2 3, but we dequeued 1
-    while !queue1.isEmpty() {
+    while !queue1.is_empty() {
         println!("Queue dequeue: {:?}", queue1.dequeue().unwrap_or_else(|| panic!("Queue is empty")));
     }
     // Should print out 2 1, original values were 3 2 1, but we popped 3
-    while !stack1.isEmpty() {
+    while !stack1.is_empty() {
         println!("Stack pop: {:?}", stack1.pop().unwrap_or_else(|| panic!("Stack is empty")));
     }
+    // Final test of is_empty after clearing
+    println!("Is queue empty after clearing? {:?}", queue1.is_empty()); // Should print true
+    println!("Is stack empty after clearing? {:?}", stack1.is_empty()); // Should print true
 }
 
